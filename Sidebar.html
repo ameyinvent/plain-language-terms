@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+<style>
+  body { padding: 12px; }
+  .box { border: 1px solid #dadce0; border-radius: 4px; padding: 8px; margin: 8px 0; }
+  .warn { background: #fef7e0; border-color: #f9ab00; }
+  .err { color: #c5221f; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <p>Select text inside one paragraph, then click Rewrite.</p>
+  <button class="action" id="rewrite">Rewrite selection</button>
+  <p id="status"></p>
+
+  <div id="result" class="hidden">
+    <b>Plain version</b>
+    <div class="box" id="plain"></div>
+    <div class="box warn hidden" id="review"><b>Needs human review</b><ul id="reasons"></ul></div>
+    <button id="apply">Replace in document</button>
+  </div>
+
+  <div id="items"></div>
+
+<script>
+  var last = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function busy(message) {
+    $('status').className = '';
+    $('status').textContent = message;
+    Array.prototype.forEach.call(document.querySelectorAll('button, input'), function (el) {
+      el.disabled = !!message;
+    });
+  }
+
+  function call(name, args, done) {
+    busy('Working...');
+    var runner = google.script.run
+      .withSuccessHandler(function (value) { busy(''); done(value); })
+      .withFailureHandler(function (error) {
+        busy('');
+        $('status').className = 'err';
+        $('status').textContent = error.message;
+        if (name === 'setShowOriginal') refresh();
+      });
+    runner[name].apply(runner, args);
+  }
+
+  function showItems(items) {
+    var root = $('items');
+    root.textContent = '';
+    items.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'box';
+      var title = document.createElement('div');
+      title.textContent = item.label + '...';
+      var label = document.createElement('label');
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = item.showingOriginal;
+      box.onchange = function () { call('setShowOriginal', [item.id, box.checked], showItems); };
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(' Keep original'));
+      row.appendChild(title);
+      row.appendChild(label);
+      root.appendChild(row);
+    });
+  }
+
+  function refresh() {
+    google.script.run.withSuccessHandler(showItems).listItems();
+  }
+
+  $('rewrite').onclick = function () {
+    $('result').className = 'hidden';
+    call('rewriteSelection', [], function (r) {
+      last = r;
+      $('plain').textContent = r.plain;
+      $('reasons').textContent = '';
+      r.reasons.forEach(function (reason) {
+        var li = document.createElement('li');
+        li.textContent = reason;
+        $('reasons').appendChild(li);
+      });
+      $('review').className = r.needsReview ? 'box warn' : 'box warn hidden';
+      $('result').className = '';
+    });
+  };
+
+  $('apply').onclick = function () {
+    call('applyRewrite', [last.source, last.plain], function (items) {
+      $('result').className = 'hidden';
+      showItems(items);
+    });
+  };
+
+  refresh();
+</script>
+</body>
+</html>
