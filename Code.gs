@@ -113,7 +113,7 @@ function callGemini_(source) {
     throw new Error('BACKEND must be "aistudio" or "vertex".');
   }
 
-  const response = UrlFetchApp.fetch(url, {
+  const response = fetchWithRetry_(url, {
     method: 'post',
     contentType: 'application/json',
     headers: headers,
@@ -124,10 +124,23 @@ function callGemini_(source) {
   const code = response.getResponseCode();
   if (code !== 200) {
     console.error(response.getContentText());
+    if (code === 503) throw new Error('Gemini is busy right now. Try again in a minute.');
     if (code === 429) throw new Error('Rate limit reached. Wait a minute and try again.');
     throw new Error('Gemini call failed with HTTP ' + code + '. See Executions log.');
   }
   return parseReply_(JSON.parse(response.getContentText()));
+}
+
+/** Retry only temporary server errors, waiting 2s and then 4s. */
+function fetchWithRetry_(url, options) {
+  let response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    response = UrlFetchApp.fetch(url, options);
+    const code = response.getResponseCode();
+    if (code !== 500 && code !== 503) break;
+    if (attempt < 2) Utilities.sleep(2000 * Math.pow(2, attempt));
+  }
+  return response;
 }
 
 function parseReply_(body) {

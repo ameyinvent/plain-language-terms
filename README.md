@@ -4,6 +4,15 @@ A Google Docs sidebar, built with Apps Script and Gemini, that rewrites fine pri
 
 It is a demo, not legal advice. A person must check every rewrite. Use synthetic text while testing.
 
+## Quick start (about 10 minutes, free tier)
+1. Create a blank Google Doc and paste any clause from `samples.md`.
+2. Extensions > Apps Script. Copy in `Code.gs`, add an HTML file named `Sidebar`, and copy in `Sidebar.html`.
+3. Project Settings: show the manifest, then copy in `appsscript.json`.
+4. Get a key at https://aistudio.google.com/apikey from a project with no billing, and save it as the Script Property `GEMINI_API_KEY`.
+5. Reload the Doc, open Plain Terms > Open sidebar, and allow the permissions.
+
+On a narrow window the Plain Terms menu hides under the three dots after Help. See `examples.md` for real outputs.
+
 ## Features
 - Rewrite selected text (one paragraph or list item, up to 3000 characters)
 - "Needs human review" flag from the model and from rule checks (numbers, "may", cross-references)
@@ -58,4 +67,4 @@ Anyone who can edit the Doc can open its script and read these properties. Do no
 - [ ] Selecting two paragraphs shows a clear error
 
 ## If something fails
-Open Apps Script > Executions and read the error. HTTP 404 usually points to the model name (set the `MODEL` property), and HTTP 429 to the rate limit.
+Open Apps Script > Executions and read the error. HTTP 503 means the model is busy (the script retries twice). HTTP 404 usually points to the model name (set the `MODEL` property), and HTTP 429 to the rate limit.

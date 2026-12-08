@@ -1,11 +1,13 @@
-# Sample input and output
+# Sample input and real output
 
-The inputs are invented. The outputs are hand-written expected results, not Gemini output. The rule flag column comes from running the add-on's rule checks on these pairs.
+Inputs are invented. Outputs are what Gemini (gemini-3.5-flash-lite, free tier) returned in one test run on 9 December 2026. Your wording may differ.
 
-| # | Input | Expected plain version | Rule flag |
+| # | Input | Output | Review flag |
 |---|---|---|---|
-| 1 | Notwithstanding the foregoing, the Provider may, at its sole discretion, withhold settlement for a period not exceeding thirty days where a transaction is under dispute. | The Provider can choose to hold your settlement for up to thirty days if a transaction is under dispute. | Refers to text outside the selection |
-| 2 | A fee of INR 25 shall be levied for each failed auto-debit, save where the failure is attributable solely to the Provider. | You will be charged INR 25 for each failed auto-debit, unless the failure is only the Provider's fault. | None |
-| 3 | The Merchant shall raise any discrepancy within 7 business days of the settlement date, failing which the statement shall be deemed accepted. | The Merchant must report any mismatch within 7 business days of the settlement date. If not, the statement is treated as accepted. | None |
-| 4 | Refunds, if approved, may be credited to the original payment instrument within five to ten working days, subject to the policies of the issuing bank. | If a refund is approved, it may be credited to the original payment method within five to ten working days. This depends on the policies of the issuing bank. | None |
-| 5 | Either party may terminate this arrangement by giving 30 days' written notice, without prejudice to obligations accrued under Clause 9. | Either side can end this arrangement by giving 30 days' notice in writing. Duties already due under Clause 9 still apply. | Refers to text outside the selection |
+| 1 | Notwithstanding the foregoing, the Provider may, at its sole discretion, withhold settlement for a period not exceeding thirty days where a transaction is under dispute. | Even with the rules above, the Provider can choose to hold back payment for up to 30 days if a transaction is being disputed. | Yes |
+| 2 | A fee of INR 25 shall be levied for each failed auto-debit, save where the failure is attributable solely to the Provider. | You will be charged a fee of INR 25 for every failed auto-debit, unless the failure is entirely the Provider's fault. | No |
+| 3 | The Merchant shall raise any discrepancy within 7 business days of the settlement date, failing which the statement shall be deemed accepted. | The Merchant must report any errors within 7 business days after the settlement date. Otherwise, the statement is considered accepted. | No |
+| 4 | Refunds, if approved, may be credited to the original payment instrument within five to ten working days, subject to the policies of the issuing bank. | If approved, refunds may be credited to your original payment method within 5 to 10 working days, depending on your bank's policies. | No |
+| 5 | Either party may terminate this arrangement by giving 30 days' written notice, without prejudice to obligations accrued under Clause 9. | Either party may end this agreement by giving 30 days' written notice. This does not affect any duties built up under Clause 9. | Yes |
+
+Note on 4: "the issuing bank" became "your bank", and nothing flagged it. Read every rewrite.
